@@ -1,0 +1,6 @@
+# Opt-out list for painpointforsaas-digest bot.
+# Users listed here are permanently excluded from digests.
+# One username per line (no u/ prefix). Case-insensitive.
+# To opt out, comment 'opt out' on any digest post,
+# or open an issue on the GitHub repo.
+

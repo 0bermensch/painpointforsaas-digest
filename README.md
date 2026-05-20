@@ -7,33 +7,53 @@ and links back to the original posts.
 
 ## What it does
 
-1. **Scan** — Reads recent posts from a curated list of source subreddits
+1. **Scan** — Reads recent posts from a fixed list of source subreddits
    (r/SaaS, r/Entrepreneur, r/smallbusiness, r/startups, r/SideProject,
-   r/indiehackers) and filters for posts matching pain-point keyword patterns
-   ("I wish there was", "is there a tool that", "why doesn't anyone", etc.).
-2. **Save** — Matches are saved locally to a CSV file for human review.
-3. **Digest** — Once per week, the top 10 highest-engagement matches are
-   assembled into a curated digest post on r/painpointforsaas. Each entry
-   links to the original post — readers are directed back to the source.
+   r/indiehackers) and filters for posts matching pain-point keyword
+   patterns ("I wish there was", "is there a tool that", etc.).
+2. **Filter** — Excludes opt-outs and screens out low-effort, promotional,
+   or commercial posts.
+3. **Save** — Matches are saved to a local CSV for review.
+4. **Digest** — Once per week, the top 10 highest-engagement matches are
+   assembled into a curated post on r/painpointforsaas. Each entry links
+   to the original post — readers are directed back to source threads.
+5. **Honor opt-outs** — A separate command scans comments on recent
+   digests for opt-out requests and permanently excludes those users.
 
 ## What it does NOT do
 
-- No voting, no commenting, no DMs.
-- No PII storage beyond what is publicly attached to posts (username, title,
-  link).
+- No voting, no commenting on source posts, no DMs.
+- No PII storage beyond publicly visible post metadata (username, title, link).
 - No redistribution, resale, or third-party sharing of Reddit data.
 - No use of Reddit data to train ML or AI models.
-- Read traffic is well below Reddit's free-tier rate limits (under 1,000
-  calls per week, with 0.5s pacing between requests).
+- Read traffic well below Reddit's free-tier rate limits (typically under
+  1,000 calls per week; 0.5s pacing between processed posts).
 
-## Why this benefits Redditors
+## How this benefits Redditors
 
-- Posters in source subreddits get additional visibility for their problems,
-  with traffic driven back to the original threads.
-- Founders and builders on r/painpointforsaas get a curated weekly map of
-  real, validated unmet needs to build against.
-- Original authors retain full credit and ownership — the digest only
-  surfaces and links, it does not republish content.
+The bot is designed to be additive to Reddit, not extractive:
+
+- **Source post authors** receive additional visibility — every digest entry
+  is a clickable link driving traffic, upvotes, and comments back to the
+  original thread. Content is never republished.
+- **Authors can opt out at any time** by commenting "opt out" on any digest.
+  Opt-outs are permanent and listed publicly in `optouts.txt`.
+- **Source communities are publicly credited** in every digest with a
+  per-subreddit attribution section.
+- **Quality filtering** keeps promotional and low-effort posts out of
+  digests, so source communities aren't amplified for spam.
+- **r/painpointforsaas members** get a regular, curated map of validated
+  unmet needs across the founder ecosystem.
+- **All bot activity is logged publicly** in `stats.json` — anyone can
+  verify what the bot is actually doing.
+
+## Files in this repo
+
+- `painpoint_bot.py` — the complete bot script (the only code that
+  accesses the Reddit API).
+- `optouts.txt` — public opt-out list. Anyone listed here is excluded.
+- `stats.json` — public transparency report. Updated on every run.
+- `.env.example` — required credentials (real `.env` is gitignored).
 
 ## Setup
 
@@ -41,13 +61,17 @@ and links back to the original posts.
 pip install praw python-dotenv
 cp .env.example .env
 # Fill in credentials in .env
-python painpoint_bot.py scan      # scan for pain-point posts
-python painpoint_bot.py digest    # post weekly digest
+python painpoint_bot.py scan             # scan source subs for pain points
+python painpoint_bot.py digest           # post weekly digest
+python painpoint_bot.py process_optouts  # honor new opt-out requests
+python painpoint_bot.py stats            # print transparency report
 ```
 
 ## Compliance
 
 - Operates under Reddit's Data API Terms and Responsible Builder Policy.
-- Read-only access to public subreddits; posting limited to one subreddit
-  the operator moderates (r/painpointforsaas).
-- All source posts are credited and linked; no content is republished.
+- Read access to public subreddits only; posting limited to r/painpointforsaas
+  (operated by the bot owner as moderator).
+- All source posts are credited and linked. No content is republished.
+- Opt-out list is honored on every scan and re-checked at digest time.
+- Bot activity is publicly logged for independent verification.
